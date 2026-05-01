@@ -1,0 +1,11 @@
+.next
+.open-next
+node_modules
+pnpm-lock.yaml
+.wrangler
+.env*
+!.env.example
+.dev.vars
+cloudflare-env.d.ts
+.Claude
+tsconfig.tsbuildinfo

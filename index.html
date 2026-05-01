@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mood Meal — Recipes for Every Feeling</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --text: #1e1e1e;
+      --muted: #7a7572;
+      --accent: #d95f2b;
+      --accent-light: #f5e8df;
+      --green: #3d6b4f;
+      --green-light: #e4ede7;
+      --border: #e8e4de;
+      --shadow: 0 2px 16px rgba(0,0,0,0.07);
+      --shadow-hover: 0 6px 28px rgba(0,0,0,0.13);
+      --radius: 14px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(250,249,246,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px;
+    }
+    .nav-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.3px;
+    }
+    .nav-brand span { color: var(--text); }
+    .nav-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 72px 2rem 48px;
+      text-align: center;
+    }
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--text);
+      margin-bottom: 18px;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto;
+      font-weight: 300;
+    }
+
+    /* ─── STEP WRAPPER ─── */
+    .steps-wrapper {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 1.5rem 80px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 2.2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+      transition: box-shadow 0.2s;
+    }
+
+    .step-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .step-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    /* ─── MOOD GRID ─── */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+    }
+    .mood-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 18px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: 'Inter', sans-serif;
+      text-align: center;
+    }
+    .mood-btn .mood-icon { font-size: 1.8rem; line-height: 1; }
+    .mood-btn .mood-name { font-size: 0.82rem; font-weight: 500; color: var(--text); }
+    .mood-btn .mood-sub { font-size: 0.7rem; color: var(--muted); }
+    .mood-btn:hover { border-color: var(--accent); box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+    .mood-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      box-shadow: 0 0 0 3px rgba(217,95,43,0.15);
+      transform: translateY(-2px);
+    }
+    .mood-btn.selected .mood-name { color: var(--accent); font-weight: 600; }
+
+    /* ─── BUDGET GRID ─── */
+    .budget-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .budget-btn {
+      padding: 16px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s ease;
+      font-family: 'Inter', sans-serif;
+    }
+    .budget-btn .budget-label { font-size: 0.9rem; font-weight: 600; color: var(--text); display: block; }
+    .budget-btn .budget-range { font-size: 0.75rem; color: var(--muted); margin-top: 2px; display: block; }
+    .budget-btn:hover { border-color: var(--green); box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+    .budget-btn.selected {
+      border-color: var(--green);
+      background: var(--green-light);
+      box-shadow: 0 0 0 3px rgba(61,107,79,0.12);
+      transform: translateY(-2px);
+    }
+    .budget-btn.selected .budget-label { color: var(--green); }
+
+    /* ─── ENERGY SLIDER ─── */
+    .energy-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 4px;
+    }
+    .energy-row span { font-size: 0.82rem; color: var(--muted); white-space: nowrap; min-width: 70px; }
+    .energy-row span:last-child { text-align: right; }
+    input[type=range] {
+      -webkit-appearance: none;
+      flex: 1;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid white;
+      box-shadow: 0 0 0 2px var(--accent);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    .energy-label {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--accent);
+    }
+
+    /* ─── SUBMIT ─── */
+    .cta-row { text-align: center; margin-top: 2rem; }
+    .btn-find {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 36px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 99px;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      transition: all 0.18s ease;
+      box-shadow: 0 4px 16px rgba(217,95,43,0.3);
+    }
+    .btn-find:hover { background: #c04e1e; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(217,95,43,0.4); }
+    .btn-find:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    /* ─── RESULTS ─── */
+    #results { display: none; margin-top: 2rem; }
+
+    .results-header {
+      margin-bottom: 24px;
+    }
+    .results-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .results-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+    .results-sub { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
+
+    .recipe-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .recipe-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: all 0.22s ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+    .recipe-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-3px); }
+
+    .card-banner {
+      height: 6px;
+    }
+    .diff-1 .card-banner { background: #4caf82; }
+    .diff-2 .card-banner { background: #8bc34a; }
+    .diff-3 .card-banner { background: #ffb74d; }
+    .diff-4 .card-banner { background: #ff8a65; }
+    .diff-5 .card-banner { background: #e53935; }
+
+    .card-body { padding: 1.4rem 1.5rem; flex: 1; display: flex; flex-direction: column; }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    .card-emoji { font-size: 2rem; line-height: 1; }
+    .difficulty-badge {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .diff-1 .difficulty-badge { background: #e6f7ef; color: #2d7d5a; }
+    .diff-2 .difficulty-badge { background: #f0f8e0; color: #5a7d2d; }
+    .diff-3 .difficulty-badge { background: #fff8e1; color: #9a6e00; }
+    .diff-4 .difficulty-badge { background: #fff0eb; color: #c0501a; }
+    .diff-5 .difficulty-badge { background: #fce8e8; color: #b71c1c; }
+
+    .card-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.18rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+    .card-desc { font-size: 0.83rem; color: var(--muted); line-height: 1.55; margin-bottom: 14px; flex: 1; }
+
+    .card-meta {
+      display: flex;
+      gap: 16px;
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .meta-item { display: flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--muted); }
+    .meta-item svg { flex-shrink: 0; opacity: 0.6; }
+    .meta-item strong { color: var(--text); font-weight: 500; }
+
+    .card-tags {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+    }
+    .tag {
+      font-size: 0.68rem;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* ─── EXPANDED MODAL ─── */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(10,10,10,0.55);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 18px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.22);
+    }
+    .modal-banner { height: 8px; border-radius: 18px 18px 0 0; }
+    .diff-1 .modal-banner { background: #4caf82; }
+    .diff-2 .modal-banner { background: #8bc34a; }
+    .diff-3 .modal-banner { background: #ffb74d; }
+    .diff-4 .modal-banner { background: #ff8a65; }
+    .diff-5 .modal-banner { background: #e53935; }
+
+    .modal-inner { padding: 2rem 2.2rem 2.4rem; }
+    .modal-close {
+      float: right;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 34px; height: 34px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    .modal-close:hover { background: var(--border); }
+    .modal-emoji { font-size: 2.6rem; margin-bottom: 8px; display: block; }
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+    .modal-desc { font-size: 0.9rem; color: var(--muted); margin-bottom: 20px; line-height: 1.6; }
+    .modal-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .modal-badge {
+      padding: 5px 14px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .badge-cost { background: var(--green-light); color: var(--green); }
+    .badge-time { background: #e8f4ff; color: #1a5f9c; }
+    .badge-serves { background: var(--accent-light); color: var(--accent); }
+
+    .modal-section { margin-bottom: 22px; }
+    .modal-section-title {
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .ingredients-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .ingredients-list li {
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .ingredients-list li::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .steps-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .steps-list li {
+      font-size: 0.86rem;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      line-height: 1.55;
+    }
+    .step-num {
+      min-width: 24px; height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .tip-box {
+      background: var(--accent-light);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      color: #7a3218;
+      line-height: 1.5;
+    }
+    .tip-box strong { color: var(--accent); }
+
+    /* ─── RESET ─── */
+    .btn-reset {
+      margin-top: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 11px 26px;
+      background: transparent;
+      color: var(--muted);
+      border: 1.5px solid var(--border);
+      border-radius: 99px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .btn-reset:hover { border-color: var(--text); color: var(--text); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 2rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    footer strong { color: var(--accent); font-family: 'Playfair Display', serif; }
+
+    /* ─── EMPTY STATE ─── */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+    }
+    .empty-state .big { font-size: 2.5rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 540px) {
+      .mood-grid { grid-template-columns: repeat(3, 1fr); }
+      .budget-grid { grid-template-columns: 1fr; }
+      .recipe-grid { grid-template-columns: 1fr; }
+      .ingredients-list { grid-template-columns: 1fr; }
+      .modal-inner { padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">Mood<span>Meal</span></div>
+  <div class="nav-hint">Your daily recipe guide</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">Personalized cooking, every day</div>
+  <h1>What do you feel like <em>cooking</em> today?</h1>
+  <p>Answer two quick questions and we'll match you with recipes that fit your mood, energy, and budget — from the simplest to the most rewarding.</p>
+</section>
+
+<!-- STEPS -->
+<div class="steps-wrapper">
+
+  <!-- STEP 1: MOOD -->
+  <div class="step-card" id="card-mood">
+    <div class="step-label">Step 1 of 3</div>
+    <div class="step-title">How are you feeling right now?</div>
+    <div class="mood-grid" id="moodGrid">
+      <!-- injected by JS -->
+    </div>
+  </div>
+
+  <!-- STEP 2: ENERGY -->
+  <div class="step-card" id="card-energy">
+    <div class="step-label">Step 2 of 3</div>
+    <div class="step-title">How much energy do you have to cook?</div>
+    <div class="energy-row">
+      <span>Running on fumes</span>
+      <input type="range" id="energySlider" min="1" max="5" value="3" />
+      <span>Full energy</span>
+    </div>
+    <div class="energy-label" id="energyLabel">Moderate energy — you're good to go</div>
+  </div>
+
+  <!-- STEP 3: BUDGET -->
+  <div class="step-card" id="card-budget">
+    <div class="step-label">Step 3 of 3</div>
+    <div class="step-title">What's your budget looking like?</div>
+    <div class="budget-grid" id="budgetGrid">
+      <!-- injected by JS -->
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-row">
+    <button class="btn-find" id="btnFind" disabled>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+      Find My Recipes
+    </button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+    <div class="results-header">
+      <div class="results-eyebrow">Curated for you</div>
+      <div class="results-title" id="resultsTitle">Your recipes</div>
+      <div class="results-sub" id="resultsSub"></div>
+    </div>
+    <div class="recipe-grid" id="recipeGrid"></div>
+    <div style="text-align:center">
+      <button class="btn-reset" id="btnReset">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.93"/></svg>
+        Start over
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <!-- injected -->
+  </div>
+</div>
+
+<footer>
+  <strong>MoodMeal</strong> &mdash; Recipes matched to your moment.
+</footer>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────
+const MOODS = [
+  { id: 'happy',     icon: '😄', name: 'Happy',     sub: 'On top of the world' },
+  { id: 'sad',       icon: '😔', name: 'Sad',       sub: 'Need some comfort' },
+  { id: 'stressed',  icon: '😤', name: 'Stressed',  sub: 'Mind is racing' },
+  { id: 'tired',     icon: '😴', name: 'Tired',     sub: 'Running on empty' },
+  { id: 'cozy',      icon: '🧸', name: 'Cozy',      sub: 'Soft & warm vibes' },
+  { id: 'energetic', icon: '⚡', name: 'Energetic', sub: 'Ready to take on anything' },
+  { id: 'romantic',  icon: '🥂', name: 'Romantic',  sub: 'Special occasion' },
+  { id: 'bored',     icon: '😑', name: 'Bored',     sub: 'Need some excitement' },
+  { id: 'sick',      icon: '🤒', name: 'Under the weather', sub: 'Need to feel better' },
+];
+
+const BUDGETS = [
+  { id: 'low',    label: 'Tight Budget',   range: 'Under $15',  max: 15 },
+  { id: 'mid',    label: 'Moderate',       range: '$15 – $30',  max: 30 },
+  { id: 'high',   label: 'Treat Yourself', range: '$30+',       max: 999 },
+];
+
+const ENERGY_LABELS = {
+  1: "Barely alive — keep it super simple",
+  2: "Low energy — something easy please",
+  3: "Moderate energy — you're good to go",
+  4: "Pretty good — ready to cook",
+  5: "Full energy — bring on a challenge",
+};
+
+// difficulty: 1 = very easy, 5 = chef-level
+// cost: rough $ per serving
+// time: minutes
+const RECIPES = [
+  // ── HAPPY ──
+  {
+    mood: ['happy','energetic','bored'],
+    name: 'Homemade Tacos',
+    emoji: '🌮',
+    desc: 'Seasoned ground beef or chicken with fresh pico, shredded cheese, and warm tortillas. A crowd-pleasing classic.',
+    difficulty: 1, cost: 12, time: 20, serves: 4,
+    budget: ['low','mid','high'],
+    tags: ['Mexican','Quick','Family-Friendly'],
+    ingredients: ['Ground beef or chicken','Taco seasoning','Flour or corn tortillas','Cheddar cheese','Sour cream','Tomato','Onion','Cilantro','Lime'],
+    steps: [
+      'Brown the meat in a skillet over medium-high heat, breaking it apart.',
+      'Drain excess fat, add taco seasoning and ¼ cup water. Simmer 3 min.',
+      'Dice tomato, onion, and cilantro for a quick pico. Add a squeeze of lime.',
+      'Warm tortillas in a dry pan 30 seconds per side.',
+      'Assemble and pile on your toppings.',
+    ],
+    tip: 'Double the meat and freeze half for next week.',
+  },
+  {
+    mood: ['happy','cozy','romantic'],
+    name: 'Creamy Pasta Carbonara',
+    emoji: '🍝',
+    desc: 'Silky egg-based sauce with crispy pancetta, black pepper, and Pecorino Romano. No cream needed — just technique.',
+    difficulty: 3, cost: 14, time: 25, serves: 2,
+    budget: ['low','mid','high'],
+    tags: ['Italian','Date Night','No Cream'],
+    ingredients: ['200g spaghetti','100g pancetta or bacon','2 eggs + 1 yolk','60g Pecorino Romano','Black pepper','Salt','Garlic (optional)'],
+    steps: [
+      'Cook pasta in heavily salted water until al dente. Reserve 1 cup pasta water.',
+      'Render pancetta in a cold skillet over medium heat until crispy. Remove from heat.',
+      'Whisk eggs, yolk, and most of the cheese with plenty of black pepper.',
+      'Add hot pasta to the pancetta pan off the heat. Toss to coat in the fat.',
+      'Pour in egg mixture, tossing rapidly. Add pasta water a splash at a time until silky.',
+      'Serve immediately topped with more cheese and pepper.',
+    ],
+    tip: 'The key is OFF the heat when adding eggs — otherwise you\'ll scramble them.',
+  },
+  {
+    mood: ['happy','energetic','romantic'],
+    name: 'Homemade Margherita Pizza',
+    emoji: '🍕',
+    desc: 'Hand-stretched dough, crushed San Marzano tomatoes, fresh mozzarella, and basil. Simple and satisfying.',
+    difficulty: 3, cost: 18, time: 60, serves: 2,
+    budget: ['mid','high'],
+    tags: ['Italian','Weekend Project','Vegetarian'],
+    ingredients: ['Pizza dough (store-bought is fine)','San Marzano crushed tomatoes','Fresh mozzarella','Fresh basil','Olive oil','Salt','Garlic'],
+    steps: [
+      'Preheat oven to 500°F (or as high as it goes) with a baking sheet inside.',
+      'Stretch dough on a floured surface to ¼-inch thickness.',
+      'Mix crushed tomatoes with a pinch of salt and sugar. Spread on dough.',
+      'Tear mozzarella and scatter on top. Drizzle with olive oil.',
+      'Slide onto hot baking sheet and bake 10–12 min until charred at the edges.',
+      'Top with fresh basil and another drizzle of oil.',
+    ],
+    tip: 'Less is more with toppings. Resist piling on extra cheese.',
+  },
+  {
+    mood: ['happy','energetic','bored'],
+    name: 'Beef Bulgogi',
+    emoji: '🥩',
+    desc: 'Korean marinated beef grilled or pan-seared until caramelized. Served over steamed rice with sesame.',
+    difficulty: 4, cost: 22, time: 45, serves: 2,
+    budget: ['mid','high'],
+    tags: ['Korean','Savory','Meal Prep'],
+    ingredients: ['300g thinly sliced beef ribeye','Soy sauce','Sesame oil','Pear or apple (for marinade)','Garlic','Ginger','Sugar','Green onion','Sesame seeds','Steamed rice'],
+    steps: [
+      'Grate ¼ pear or apple and mix with 3 tbsp soy sauce, 1 tbsp sesame oil, 2 tbsp sugar, garlic, and ginger.',
+      'Marinate beef for at least 30 minutes (overnight is best).',
+      'Heat a cast iron skillet or grill pan until very hot.',
+      'Cook beef in a single layer — don\'t crowd — about 2 min per side until caramelized.',
+      'Serve over rice, garnished with green onion and sesame seeds.',
+    ],
+    tip: 'Freeze the beef partially before slicing — it makes thin cuts much easier.',
+  },
+
+  // ── SAD / COMFORT ──
+  {
+    mood: ['sad','cozy','sick'],
+    name: 'Classic Mac & Cheese',
+    emoji: '🧀',
+    desc: 'Stovetop mac with a real cheese sauce — cheddar, butter, whole milk. Pure comfort in a bowl.',
+    difficulty: 1, cost: 6, time: 15, serves: 2,
+    budget: ['low','mid','high'],
+    tags: ['Comfort Food','Vegetarian','Kid-Friendly'],
+    ingredients: ['2 cups elbow pasta','2 tbsp butter','2 tbsp flour','1½ cups whole milk','1½ cups sharp cheddar','Salt','Pepper','Pinch of mustard powder'],
+    steps: [
+      'Cook pasta in salted water until al dente. Drain and set aside.',
+      'Melt butter in the same pot. Whisk in flour and cook 1 minute.',
+      'Slowly pour in milk, whisking constantly. Cook until thickened, about 3 min.',
+      'Remove from heat. Stir in cheese until smooth. Season with salt, pepper, and mustard powder.',
+      'Add pasta back, stir to coat, and serve immediately.',
+    ],
+    tip: 'Sharp cheddar gives the most flavor. Avoid pre-shredded — it doesn\'t melt as smoothly.',
+  },
+  {
+    mood: ['sad','cozy','sick'],
+    name: 'Grilled Cheese & Tomato Soup',
+    emoji: '🍞',
+    desc: 'Buttery golden grilled cheese alongside a simple blended tomato soup. The ultimate comfort duo.',
+    difficulty: 1, cost: 9, time: 20, serves: 2,
+    budget: ['low','mid','high'],
+    tags: ['Comfort','Vegetarian','Soup'],
+    ingredients: ['4 slices white bread','Cheddar or American cheese','Butter','1 can crushed tomatoes','1 cup broth','Garlic','Heavy cream (optional)','Salt','Basil'],
+    steps: [
+      'Sauté garlic in a pot 1 min. Add crushed tomatoes and broth. Simmer 10 min.',
+      'Blend smooth with an immersion blender. Add cream if desired. Season to taste.',
+      'Butter both sides of bread generously. Place cheese between slices.',
+      'Cook in a skillet over medium-low heat, pressing gently, 3 min per side until golden.',
+      'Cut diagonally and serve with the soup.',
+    ],
+    tip: 'Low and slow on the grilled cheese. Medium-low heat gives you time for the cheese to melt perfectly.',
+  },
+  {
+    mood: ['sad','cozy'],
+    name: 'Beef & Vegetable Stew',
+    emoji: '🍲',
+    desc: 'Slow-simmered tender beef with carrots, potatoes, and celery in a rich, herby broth.',
+    difficulty: 3, cost: 18, time: 90, serves: 4,
+    budget: ['mid','high'],
+    tags: ['Comfort','Hearty','Slow Cook'],
+    ingredients: ['500g beef chuck, cubed','3 potatoes','3 carrots','2 celery stalks','1 onion','3 garlic cloves','2 cups beef broth','Tomato paste','Thyme','Bay leaves','Flour','Oil'],
+    steps: [
+      'Toss beef in flour, salt, and pepper. Sear in batches in hot oil until browned all over.',
+      'Remove beef. Sauté onion and garlic in the same pot 3 min.',
+      'Add tomato paste and cook 1 min. Deglaze with a splash of broth.',
+      'Return beef. Add remaining broth, thyme, and bay leaves. Bring to a boil.',
+      'Reduce heat, cover, and simmer 45 minutes.',
+      'Add chopped potatoes, carrots, and celery. Cook another 30 min until everything is tender.',
+      'Taste and adjust seasoning. Remove bay leaves before serving.',
+    ],
+    tip: 'The browning step is non-negotiable — it creates most of the flavor.',
+  },
+  {
+    mood: ['sad','cozy'],
+    name: 'Chocolate Chip Cookies',
+    emoji: '🍪',
+    desc: 'Thick, chewy cookies with crispy edges and molten chocolate centers. Baked from scratch in under an hour.',
+    difficulty: 2, cost: 10, time: 45, serves: 24,
+    budget: ['low','mid','high'],
+    tags: ['Baking','Dessert','Crowd-Pleaser'],
+    ingredients: ['2¼ cups all-purpose flour','1 tsp baking soda','1 tsp salt','1 cup (2 sticks) butter, softened','¾ cup granulated sugar','¾ cup brown sugar','2 eggs','2 tsp vanilla','2 cups chocolate chips'],
+    steps: [
+      'Preheat oven to 375°F. Line baking sheets with parchment.',
+      'Whisk flour, baking soda, and salt in a bowl. Set aside.',
+      'Beat butter and both sugars until light and fluffy, about 3 minutes.',
+      'Beat in eggs and vanilla. Mix in flour until just combined.',
+      'Fold in chocolate chips.',
+      'Drop rounded tablespoons onto baking sheets, 2 inches apart.',
+      'Bake 9–11 min until golden on the edges but still soft in the center.',
+      'Cool on the pan 5 min before transferring.',
+    ],
+    tip: 'Underbake by a minute — they continue cooking on the hot pan.',
+  },
+
+  // ── STRESSED ──
+  {
+    mood: ['stressed','tired','sick'],
+    name: 'Simple Scrambled Eggs',
+    emoji: '🍳',
+    desc: 'Soft, creamy eggs made the slow way with butter. Ready in 5 minutes. Perfect on toast.',
+    difficulty: 1, cost: 3, time: 5, serves: 1,
+    budget: ['low','mid','high'],
+    tags: ['Breakfast','Quick','Vegetarian'],
+    ingredients: ['3 eggs','1 tbsp butter','Salt','Pepper','Chives or parsley (optional)','Toast'],
+    steps: [
+      'Crack eggs into a cold non-stick pan. Add butter. Don\'t whisk yet.',
+      'Turn heat to low-medium. Begin stirring slowly with a silicone spatula.',
+      'Every 20 seconds, move eggs around the pan. Keep them moving.',
+      'Pull off heat before they look done — residual heat finishes them.',
+      'Season with salt, pepper, and herbs. Serve on toast.',
+    ],
+    tip: 'This French method takes 4 minutes but produces the creamiest eggs you\'ve ever had.',
+  },
+  {
+    mood: ['stressed','tired','happy'],
+    name: 'Avocado Toast',
+    emoji: '🥑',
+    desc: 'Smashed avocado on crusty toasted sourdough with flaky salt, chili flakes, and a squeeze of lemon.',
+    difficulty: 1, cost: 8, time: 8, serves: 1,
+    budget: ['low','mid','high'],
+    tags: ['Breakfast','Quick','Vegetarian'],
+    ingredients: ['2 slices sourdough','1 ripe avocado','Lemon juice','Flaky salt','Chili flakes','Olive oil','Optional: poached egg, feta, everything bagel seasoning'],
+    steps: [
+      'Toast the sourdough until golden and sturdy.',
+      'Halve and pit the avocado. Scoop into a bowl.',
+      'Mash with a fork, leaving some chunks. Add lemon juice and salt.',
+      'Spread thickly on toast.',
+      'Top with chili flakes, a drizzle of olive oil, and any extras.',
+    ],
+    tip: 'Press plastic wrap directly on leftover avocado to prevent browning.',
+  },
+  {
+    mood: ['stressed','energetic'],
+    name: 'Veggie Stir-Fry with Rice',
+    emoji: '🥦',
+    desc: 'Fresh vegetables tossed in a savory garlic-ginger sauce over steamed jasmine rice. Fast, healthy, and satisfying.',
+    difficulty: 2, cost: 11, time: 20, serves: 2,
+    budget: ['low','mid','high'],
+    tags: ['Healthy','Asian-Inspired','Vegetarian'],
+    ingredients: ['2 cups jasmine rice','Broccoli florets','Bell pepper','Snap peas','Carrots','3 tbsp soy sauce','1 tbsp oyster sauce','1 tsp sesame oil','Garlic','Ginger','Cornstarch','Vegetable oil'],
+    steps: [
+      'Cook rice per package instructions. Keep warm.',
+      'Mix soy sauce, oyster sauce, sesame oil, and a pinch of cornstarch in a small bowl.',
+      'Heat wok or skillet until very hot. Add oil.',
+      'Add garlic and ginger — sauté 30 seconds.',
+      'Add vegetables in order of hardness (carrots first, then broccoli, then peppers and peas).',
+      'Stir-fry on high heat 4–5 minutes, tossing constantly.',
+      'Pour in sauce, toss to coat. Serve over rice.',
+    ],
+    tip: 'High heat is the secret to stir-fry. Don\'t crowd the pan — steam is the enemy of texture.',
+  },
+  {
+    mood: ['stressed'],
+    name: 'Sheet Pan Chicken & Veggies',
+    emoji: '🍗',
+    desc: 'Everything on one pan — seasoned chicken thighs, roasted potatoes, and whatever veggies you have. Minimal cleanup.',
+    difficulty: 2, cost: 16, time: 45, serves: 4,
+    budget: ['low','mid','high'],
+    tags: ['Easy Cleanup','Meal Prep','Gluten-Free'],
+    ingredients: ['4 chicken thighs (bone-in, skin-on)','Baby potatoes','Broccoli or zucchini','Bell peppers','Olive oil','Garlic powder','Paprika','Onion powder','Salt','Pepper'],
+    steps: [
+      'Preheat oven to 425°F.',
+      'Halve potatoes and toss all vegetables with olive oil, salt, and spices.',
+      'Season chicken generously on both sides.',
+      'Arrange chicken in center of sheet pan; spread vegetables around.',
+      'Roast 35–40 minutes, until chicken skin is crispy and reads 165°F internally.',
+      'Let rest 5 minutes before serving.',
+    ],
+    tip: 'Make sure nothing overlaps on the pan — that\'s how you get that nice caramelized edge.',
+  },
+
+  // ── TIRED ──
+  {
+    mood: ['tired','sick'],
+    name: 'Loaded Quesadilla',
+    emoji: '🫓',
+    desc: 'Flour tortilla packed with cheese, black beans, and salsa — pan-crisped in minutes. Simple, filling, and endlessly customizable.',
+    difficulty: 1, cost: 5, time: 10, serves: 1,
+    budget: ['low','mid','high'],
+    tags: ['Quick','Mexican','Vegetarian'],
+    ingredients: ['2 large flour tortillas','1 cup shredded cheese','½ can black beans','Salsa','Sour cream','Butter or oil'],
+    steps: [
+      'Heat a large skillet over medium heat. Add a thin layer of butter.',
+      'Place one tortilla in the pan. Sprinkle cheese and beans on one half.',
+      'Fold the tortilla over the filling.',
+      'Cook 2–3 minutes per side until golden and cheese is melted.',
+      'Cut into wedges and serve with salsa and sour cream.',
+    ],
+    tip: 'Add leftover chicken, roasted veggies, or hot sauce to level it up.',
+  },
+  {
+    mood: ['tired','sick'],
+    name: 'Instant Ramen Upgraded',
+    emoji: '🍜',
+    desc: 'Take a pack of instant ramen and turn it into something that actually tastes homemade — with soft-boiled egg, scallions, and sesame.',
+    difficulty: 1, cost: 4, time: 12, serves: 1,
+    budget: ['low','mid','high'],
+    tags: ['Quick','Japanese-Inspired','Budget'],
+    ingredients: ['1 pack instant ramen','1 egg','Green onions','Sesame oil','Soy sauce','Chili oil or sriracha','Butter','Garlic powder'],
+    steps: [
+      'Bring water to boil. Gently lower in egg with a spoon. Cook 7 minutes for soft-boiled. Transfer to ice water.',
+      'Cook noodles per package, but use less water than instructed for more concentrated broth.',
+      'Add only half the seasoning packet, plus a dash of soy sauce and sesame oil.',
+      'Stir in a small pat of butter for richness.',
+      'Peel and halve the egg. Slice green onions.',
+      'Top the bowl with egg, green onions, and a drizzle of chili oil.',
+    ],
+    tip: 'The butter sounds weird, but it makes the broth taste 10x richer.',
+  },
+  {
+    mood: ['tired','cozy'],
+    name: 'Slow Cooker Chili',
+    emoji: '🌶️',
+    desc: 'Set it and forget it. Ground beef, kidney beans, tomatoes, and spices that simmer all day into something deeply satisfying.',
+    difficulty: 2, cost: 14, time: 20, serves: 6,
+    budget: ['low','mid','high'],
+    tags: ['Slow Cooker','Meal Prep','Hearty'],
+    ingredients: ['500g ground beef','2 cans kidney beans','1 can crushed tomatoes','1 can diced tomatoes','1 onion','3 garlic cloves','Chili powder','Cumin','Smoked paprika','Salt','Toppings: cheddar, sour cream, jalapeño'],
+    steps: [
+      'Brown ground beef in a skillet. Drain fat.',
+      'Add to slow cooker along with all remaining ingredients (except toppings).',
+      'Stir to combine. Season generously.',
+      'Cook on LOW for 6–8 hours or HIGH for 3–4 hours.',
+      'Taste and adjust seasoning before serving.',
+      'Top with cheddar, sour cream, and jalapeño.',
+    ],
+    tip: 'This freezes beautifully — portion into containers for ready-to-go meals.',
+  },
+
+  // ── COZY ──
+  {
+    mood: ['cozy','sad','sick'],
+    name: 'Chicken Noodle Soup',
+    emoji: '🍵',
+    desc: 'Golden broth with tender chicken, egg noodles, carrots, and celery. The soup that fixes everything.',
+    difficulty: 2, cost: 12, time: 40, serves: 4,
+    budget: ['low','mid','high'],
+    tags: ['Soup','Comfort','Feel Better'],
+    ingredients: ['2 chicken breasts','4 cups chicken broth','2 carrots','2 celery stalks','1 onion','3 garlic cloves','2 cups egg noodles','Thyme','Bay leaf','Salt','Pepper','Parsley'],
+    steps: [
+      'In a large pot, sauté onion, carrots, celery, and garlic in oil until soft, about 5 min.',
+      'Add broth, chicken breasts, thyme, and bay leaf.',
+      'Bring to a boil, reduce heat, and simmer 20 minutes until chicken is cooked through.',
+      'Remove chicken, shred with two forks, and return to pot.',
+      'Add egg noodles and cook 7–8 minutes until tender.',
+      'Season to taste with salt and pepper. Top with fresh parsley.',
+    ],
+    tip: 'Use rotisserie chicken to cut the time in half.',
+  },
+  {
+    mood: ['cozy','romantic'],
+    name: 'Mushroom Risotto',
+    emoji: '🍄',
+    desc: 'Creamy, slowly stirred Arborio rice with earthy mushrooms, white wine, and Parmesan. A labor of love worth every stir.',
+    difficulty: 4, cost: 20, time: 50, serves: 2,
+    budget: ['mid','high'],
+    tags: ['Italian','Date Night','Vegetarian'],
+    ingredients: ['1 cup Arborio rice','250g mixed mushrooms','1 shallot','3 garlic cloves','½ cup dry white wine','4 cups warm vegetable or chicken broth','60g butter','60g Parmesan','Thyme','Olive oil','Salt','Pepper'],
+    steps: [
+      'Keep broth warm in a separate pot over low heat.',
+      'Sauté mushrooms in butter until golden. Season and set aside.',
+      'In same pan, sauté shallot and garlic in olive oil until translucent.',
+      'Add rice and toast 2 minutes, stirring, until edges look translucent.',
+      'Pour in wine and stir until absorbed.',
+      'Add broth one ladle at a time, stirring constantly, letting each ladle absorb before adding the next. This takes about 20 minutes.',
+      'Off heat, stir in cold butter and Parmesan. Season well.',
+      'Top with the reserved mushrooms and a drizzle of olive oil.',
+    ],
+    tip: 'Never walk away from risotto. The constant stirring develops the starch that makes it creamy.',
+  },
+
+  // ── ENERGETIC ──
+  {
+    mood: ['energetic','happy'],
+    name: 'Sushi Bowl',
+    emoji: '🍱',
+    desc: 'Deconstructed sushi in a bowl — seasoned sushi rice, sashimi-grade fish, cucumber, avocado, edamame, and spicy mayo.',
+    difficulty: 2, cost: 18, time: 30, serves: 2,
+    budget: ['mid','high'],
+    tags: ['Japanese','Healthy','Fresh'],
+    ingredients: ['1½ cups sushi rice','Sashimi-grade salmon or tuna','1 avocado','½ cucumber','Edamame','Nori sheets','Soy sauce','Rice vinegar','Sesame oil','Mayo','Sriracha','Sesame seeds'],
+    steps: [
+      'Cook sushi rice per package. While hot, mix with 2 tbsp rice vinegar, 1 tsp sugar, and ½ tsp salt.',
+      'Slice fish into bite-sized cubes.',
+      'Slice cucumber, halve avocado, and thaw edamame.',
+      'Mix mayo with sriracha for spicy mayo.',
+      'Build bowls: rice on bottom, then arranged toppings.',
+      'Drizzle with soy sauce, sesame oil, and spicy mayo. Top with sesame seeds.',
+    ],
+    tip: 'Buy sashimi-grade fish from a trusted fishmonger. The quality makes all the difference.',
+  },
+  {
+    mood: ['energetic','bored'],
+    name: 'Homemade Ramen',
+    emoji: '🍥',
+    desc: 'Rich tonkotsu-style broth, springy noodles, chashu pork belly, soft-boiled egg, bamboo shoots, and nori. A true project dish.',
+    difficulty: 5, cost: 30, time: 180, serves: 4,
+    budget: ['high'],
+    tags: ['Japanese','Weekend Project','Advanced'],
+    ingredients: ['Ramen noodles','500g pork belly','4 eggs','Bamboo shoots','Nori','Green onions','Soy sauce','Mirin','Sake','Garlic','Ginger','4 cups chicken or pork broth','Sesame oil','Sesame paste (tahini)'],
+    steps: [
+      'Marinate pork belly overnight in soy sauce, mirin, sake, garlic, and ginger.',
+      'Roll and tie pork belly. Sear all over, then braise in marinade + broth for 2 hours.',
+      'Soft-boil eggs 7 minutes. Marinate in leftover braise liquid 4+ hours.',
+      'Build tare: reduce braise liquid with soy sauce until syrupy.',
+      'For broth: simmer broth with aromatics 1 hour. Strain. Whisk in sesame paste.',
+      'Cook noodles per package.',
+      'Bowl assembly: tare in bottom, hot broth, noodles, sliced pork, halved egg, bamboo, nori, green onion.',
+    ],
+    tip: 'The braise liquid does double duty — it flavors the pork AND the eggs. Nothing wasted.',
+  },
+  {
+    mood: ['energetic','romantic'],
+    name: 'Pan-Seared Salmon with Asparagus',
+    emoji: '🐟',
+    desc: 'Crispy-skinned salmon fillet with lemon-butter sauce over roasted asparagus. Restaurant-quality in 20 minutes.',
+    difficulty: 3, cost: 24, time: 20, serves: 2,
+    budget: ['mid','high'],
+    tags: ['Healthy','Seafood','Date Night'],
+    ingredients: ['2 salmon fillets (skin-on)','1 bunch asparagus','3 tbsp butter','2 garlic cloves','Lemon','Fresh dill or parsley','Olive oil','Salt','Pepper'],
+    steps: [
+      'Preheat oven to 400°F. Toss asparagus with olive oil, salt, and pepper. Roast 12 min.',
+      'Pat salmon very dry. Season generously with salt and pepper.',
+      'Heat oven-safe skillet over high heat until smoking. Add oil.',
+      'Place salmon skin-side down. Press gently for 10 seconds. Cook 4 minutes without moving.',
+      'Flip, reduce heat. Add butter and garlic. Baste salmon with foamy butter 2 minutes.',
+      'Rest 2 minutes. Squeeze lemon over everything. Serve over asparagus.',
+    ],
+    tip: 'Dry skin = crispy skin. Pat it down with paper towels and let it air-dry 10 min before cooking.',
+  },
+
+  // ── ROMANTIC ──
+  {
+    mood: ['romantic','happy'],
+    name: 'Shrimp Scampi',
+    emoji: '🦐',
+    desc: 'Plump shrimp sautéed in a buttery white wine garlic sauce, tossed with pasta. Elegant but shockingly easy.',
+    difficulty: 2, cost: 22, time: 20, serves: 2,
+    budget: ['mid','high'],
+    tags: ['Italian','Date Night','Seafood'],
+    ingredients: ['300g large shrimp, peeled','200g linguine','4 tbsp butter','4 garlic cloves','½ cup dry white wine','Lemon','Parsley','Chili flakes','Salt','Olive oil'],
+    steps: [
+      'Cook pasta in salted water until al dente. Reserve ½ cup pasta water.',
+      'Season shrimp with salt and chili flakes.',
+      'Sauté garlic in butter and oil until fragrant, 1 minute.',
+      'Add shrimp, cook 1–2 minutes per side until pink. Remove from pan.',
+      'Deglaze with white wine. Reduce by half. Squeeze in lemon.',
+      'Add pasta and a splash of pasta water. Toss to coat.',
+      'Return shrimp. Toss with parsley and serve immediately.',
+    ],
+    tip: 'Keep the heat high and work fast — shrimp overcooks in seconds.',
+  },
+  {
+    mood: ['romantic','happy','energetic'],
+    name: 'Beef Tenderloin with Red Wine Reduction',
+    emoji: '🥩',
+    desc: 'Seared tenderloin with a velvety red wine pan sauce. The showstopper for a special occasion.',
+    difficulty: 5, cost: 60, time: 60, serves: 2,
+    budget: ['high'],
+    tags: ['French','Special Occasion','Advanced'],
+    ingredients: ['2 beef tenderloin steaks (filet mignon)','2 tbsp butter','2 shallots','2 garlic cloves','1 cup red wine','1 cup beef broth','Fresh thyme','Rosemary','Salt','Pepper','Oil'],
+    steps: [
+      'Bring steaks to room temperature 30 min. Season very generously with salt and pepper.',
+      'Heat cast iron over high heat until smoking. Add oil.',
+      'Sear steaks 3 min per side without moving. Add butter, thyme, rosemary, and garlic.',
+      'Baste steaks continuously with foamy butter for 2 min.',
+      'Transfer to oven at 400°F to finish: 5 min for medium-rare (130°F). Rest 8 min.',
+      'In the same pan, sauté shallots. Add wine and reduce by ⅔.',
+      'Add broth and reduce until glossy. Swirl in a pat of cold butter. Season.',
+      'Pour sauce over rested steaks.',
+    ],
+    tip: 'A meat thermometer is mandatory here. The difference between 130°F and 145°F is enormous.',
+  },
+
+  // ── BORED ──
+  {
+    mood: ['bored','energetic'],
+    name: 'Thai Green Curry',
+    emoji: '🍛',
+    desc: 'Fragrant coconut milk curry with green curry paste, chicken, Thai basil, and jasmine rice. Bold flavors, minimal effort.',
+    difficulty: 3, cost: 20, time: 30, serves: 2,
+    budget: ['mid','high'],
+    tags: ['Thai','Spicy','Weeknight'],
+    ingredients: ['2 chicken breasts, sliced','1 can coconut milk','3 tbsp green curry paste','1 cup jasmine rice','Thai basil','Fish sauce','Palm or brown sugar','Lime','Kaffir lime leaves (optional)','Vegetables: zucchini, bell pepper, baby eggplant'],
+    steps: [
+      'Cook jasmine rice per package.',
+      'Heat a wok. Add 2 tbsp of the thick coconut cream from the top of the can. Cook until it sizzles and splits.',
+      'Add curry paste and fry in the cream 2 minutes until very fragrant.',
+      'Add chicken, stir to coat. Cook 3 min.',
+      'Pour in remaining coconut milk and ½ cup water. Add vegetables.',
+      'Simmer 10 minutes. Season with fish sauce and sugar.',
+      'Add Thai basil and lime juice. Serve over rice.',
+    ],
+    tip: 'Frying the paste in the coconut cream first unlocks the aromatics — don\'t skip this step.',
+  },
+  {
+    mood: ['bored','happy'],
+    name: 'Homemade Dumplings (Gyoza)',
+    emoji: '🥟',
+    desc: 'Pan-fried dumplings with pork and cabbage filling, crispy bottoms and steamed tops. A satisfying kitchen project.',
+    difficulty: 4, cost: 18, time: 75, serves: 4,
+    budget: ['mid','high'],
+    tags: ['Japanese','Weekend Project','Shareable'],
+    ingredients: ['Gyoza wrappers (store-bought)','300g ground pork','2 cups napa cabbage, finely minced','Green onion','Garlic','Ginger','Soy sauce','Sesame oil','White pepper','Vegetable oil','For dipping: soy sauce + rice vinegar + chili oil'],
+    steps: [
+      'Salt cabbage, let sit 10 min, then squeeze out all moisture with your hands.',
+      'Combine pork, cabbage, garlic, ginger, soy sauce, sesame oil, and pepper. Mix well.',
+      'Place a heaped teaspoon of filling in the center of a wrapper.',
+      'Wet the edges, fold over, and pleat one side to seal. Repeat with remaining.',
+      'Heat oil in a non-stick pan over medium-high. Place dumplings flat-side down.',
+      'Fry 2 min until bottoms are golden. Add ⅓ cup water, cover immediately, and steam 4 min.',
+      'Uncover, let water evaporate. Serve crispy-side up with dipping sauce.',
+    ],
+    tip: 'Make a big batch and freeze uncooked dumplings — cook straight from frozen, adding 2 extra minutes of steaming.',
+  },
+
+  // ── SICK ──
+  {
+    mood: ['sick','tired'],
+    name: 'Ginger Honey Tea with Toast',
+    emoji: '🍵',
+    desc: 'Soothing fresh ginger tea with honey and lemon. The kind of thing your body actually wants when you\'re under the weather.',
+    difficulty: 1, cost: 3, time: 5, serves: 1,
+    budget: ['low','mid','high'],
+    tags: ['Drink','Healing','No-Cook'],
+    ingredients: ['1-inch fresh ginger, sliced','2 tsp honey','½ lemon','2 cups hot water','Bread and butter for toast'],
+    steps: [
+      'Slice ginger into coins.',
+      'Add to a mug with boiling water. Steep 5 minutes.',
+      'Add honey and squeeze of lemon.',
+      'Sip slowly. Toast and butter on the side.',
+    ],
+    tip: 'Ginger has genuine anti-nausea and anti-inflammatory properties. The honey soothes your throat.',
+  },
+  {
+    mood: ['sick','tired'],
+    name: 'Plain Congee (Rice Porridge)',
+    emoji: '🥣',
+    desc: 'Ultra-simple Asian rice porridge cooked until silky smooth. Bland in the best way — easy on the stomach.',
+    difficulty: 1, cost: 4, time: 30, serves: 2,
+    budget: ['low','mid','high'],
+    tags: ['Asian','Healing','Gentle'],
+    ingredients: ['½ cup jasmine rice','4 cups water or light broth','Salt','Optional toppings: green onion, soy sauce, ginger, sesame oil'],
+    steps: [
+      'Rinse rice until water runs clear.',
+      'Combine rice and water or broth in a pot. Bring to a boil.',
+      'Reduce heat to low. Simmer uncovered, stirring occasionally, 25–30 minutes until thick and porridge-like.',
+      'Add more water if too thick.',
+      'Season with salt. Top simply with whatever feels right.',
+    ],
+    tip: 'The longer you cook it, the silkier it gets. A soft poached egg on top adds gentle protein.',
+  },
+];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let selectedMood = null;
+let selectedBudget = null;
+let energyLevel = 3;
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+function init() {
+  renderMoods();
+  renderBudgets();
+  setupEnergy();
+  document.getElementById('btnFind').addEventListener('click', showResults);
+  document.getElementById('btnReset').addEventListener('click', reset);
+  document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+}
+
+function renderMoods() {
+  const grid = document.getElementById('moodGrid');
+  grid.innerHTML = MOODS.map(m => `
+    <button class="mood-btn" data-id="${m.id}" onclick="selectMood('${m.id}')">
+      <span class="mood-icon">${m.icon}</span>
+      <span class="mood-name">${m.name}</span>
+      <span class="mood-sub">${m.sub}</span>
+    </button>
+  `).join('');
+}
+
+function renderBudgets() {
+  const grid = document.getElementById('budgetGrid');
+  grid.innerHTML = BUDGETS.map(b => `
+    <button class="budget-btn" data-id="${b.id}" onclick="selectBudget('${b.id}')">
+      <span class="budget-label">${b.label}</span>
+      <span class="budget-range">${b.range}</span>
+    </button>
+  `).join('');
+}
+
+function setupEnergy() {
+  const slider = document.getElementById('energySlider');
+  const label = document.getElementById('energyLabel');
+  slider.addEventListener('input', function() {
+    energyLevel = parseInt(this.value);
+    label.textContent = ENERGY_LABELS[energyLevel];
+  });
+}
+
+function selectMood(id) {
+  selectedMood = id;
+  document.querySelectorAll('.mood-btn').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.id === id);
+  });
+  checkReady();
+}
+
+function selectBudget(id) {
+  selectedBudget = id;
+  document.querySelectorAll('.budget-btn').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.id === id);
+  });
+  checkReady();
+}
+
+function checkReady() {
+  document.getElementById('btnFind').disabled = !(selectedMood && selectedBudget);
+}
+
+// ─────────────────────────────────────────────
+// RESULTS
+// ─────────────────────────────────────────────
+function showResults() {
+  const budget = BUDGETS.find(b => b.id === selectedBudget);
+  const mood = MOODS.find(m => m.id === selectedMood);
+
+  // Filter
+  let filtered = RECIPES.filter(r =>
+    r.mood.includes(selectedMood) &&
+    r.budget.includes(selectedBudget)
+  );
+
+  // If energy is low, cap difficulty
+  let maxDiff = 5;
+  if (energyLevel === 1) maxDiff = 1;
+  else if (energyLevel === 2) maxDiff = 2;
+  else if (energyLevel === 3) maxDiff = 3;
+  else if (energyLevel === 4) maxDiff = 4;
+
+  filtered = filtered.filter(r => r.difficulty <= maxDiff);
+
+  // Sort by difficulty ascending
+  filtered.sort((a, b) => a.difficulty - b.difficulty);
+
+  const resultsEl = document.getElementById('results');
+  const titleEl = document.getElementById('resultsTitle');
+  const subEl = document.getElementById('resultsSub');
+  const gridEl = document.getElementById('recipeGrid');
+
+  titleEl.textContent = `${mood.icon} ${mood.name} day — here's what to cook`;
+  subEl.textContent = `${filtered.length} recipe${filtered.length !== 1 ? 's' : ''} sorted easiest to hardest · ${budget.label} budget · Energy level ${energyLevel}/5`;
+
+  if (filtered.length === 0) {
+    gridEl.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="big">🤷</div>
+      <p>No matches for that combo. Try adjusting your energy level or budget.</p>
+    </div>`;
+  } else {
+    gridEl.innerHTML = filtered.map((r, i) => renderCard(r, i)).join('');
+  }
+
+  resultsEl.style.display = 'block';
+  setTimeout(() => {
+    resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+
+const DIFF_LABELS = ['','Very Easy','Easy','Moderate','Challenging','Advanced'];
+
+function renderCard(r, idx) {
+  const diffClass = `diff-${r.difficulty}`;
+  return `
+    <div class="recipe-card ${diffClass}" onclick="openModal(${RECIPES.indexOf(r)})">
+      <div class="card-banner"></div>
+      <div class="card-body">
+        <div class="card-top">
+          <span class="card-emoji">${r.emoji}</span>
+          <span class="difficulty-badge">${DIFF_LABELS[r.difficulty]}</span>
+        </div>
+        <div class="card-name">${r.name}</div>
+        <div class="card-tags">
+          ${r.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+        </div>
+        <div class="card-desc">${r.desc}</div>
+        <div class="card-meta">
+          <div class="meta-item">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <strong>${r.time} min</strong>
+          </div>
+          <div class="meta-item">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <strong>~$${r.cost}</strong>
+          </div>
+          <div class="meta-item">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <strong>Serves ${r.serves}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ─────────────────────────────────────────────
+// MODAL
+// ─────────────────────────────────────────────
+function openModal(idx) {
+  const r = RECIPES[idx];
+  const diffClass = `diff-${r.difficulty}`;
+  const modal = document.getElementById('modal');
+  modal.className = `modal ${diffClass}`;
+  modal.innerHTML = `
+    <div class="modal-banner"></div>
+    <div class="modal-inner">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <span class="modal-emoji">${r.emoji}</span>
+      <div class="modal-title">${r.name}</div>
+      <div class="modal-desc">${r.desc}</div>
+      <div class="modal-badges">
+        <span class="modal-badge badge-cost">~$${r.cost} estimated</span>
+        <span class="modal-badge badge-time">${r.time} minutes</span>
+        <span class="modal-badge badge-serves">Serves ${r.serves}</span>
+        <span class="difficulty-badge ${diffClass}" style="padding:5px 14px;font-size:0.75rem;">${DIFF_LABELS[r.difficulty]}</span>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Ingredients</div>
+        <ul class="ingredients-list">
+          ${r.ingredients.map(i => `<li>${i}</li>`).join('')}
+        </ul>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">How to Make It</div>
+        <ol class="steps-list">
+          ${r.steps.map((s, i) => `<li><span class="step-num">${i+1}</span><span>${s}</span></li>`).join('')}
+        </ol>
+      </div>
+      ${r.tip ? `
+      <div class="modal-section">
+        <div class="modal-section-title">Pro Tip</div>
+        <div class="tip-box"><strong>Tip:</strong> ${r.tip}</div>
+      </div>` : ''}
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeModal();
+});
+
+function reset() {
+  selectedMood = null;
+  selectedBudget = null;
+  energyLevel = 3;
+  document.querySelectorAll('.mood-btn').forEach(btn => btn.classList.remove('selected'));
+  document.querySelectorAll('.budget-btn').forEach(btn => btn.classList.remove('selected'));
+  document.getElementById('energySlider').value = 3;
+  document.getElementById('energyLabel').textContent = ENERGY_LABELS[3];
+  document.getElementById('btnFind').disabled = true;
+  document.getElementById('results').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+init();
+</script>
+</body>
+</html>
